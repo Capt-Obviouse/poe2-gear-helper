@@ -1,0 +1,29 @@
+# This file is automatically loaded by docker-compose for development
+# It overrides the main docker-compose.yml for development-specific settings
+
+version: '3.8'
+
+services:
+  web:
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./backend:/app
+      - /app/staticfiles
+      - /app/media
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgres://poe2_user:poe2_password@db:5432/poe2_resists
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
